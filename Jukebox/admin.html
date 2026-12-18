@@ -1,0 +1,703 @@
+!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de control para el administrador — Club Sonora</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Red+Hat+Display:wght@700;800;900&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    :root {
+      --cs-surface: #171210;
+      --cs-surface-lowest: #120D0B;
+      --cs-surface-low: #201A18;
+      --cs-surface-container: #241E1C;
+      --cs-surface-high: #2F2926;
+      --cs-surface-highest: #3A3331;
+      --cs-on-surface: #ECE0DC;
+      --cs-on-surface-variant: #DFBFBC;
+      --cs-outline-variant: #58413F;
+      --cs-primary: #FFB3AE;
+      --cs-primary-container: #EF635E;
+      --cs-on-primary-container: #380003;
+      --cs-secondary: #E7C268;
+      --cs-secondary-container: #715600;
+      --cs-on-secondary-container: #F2CD72;
+      --cs-tertiary: #6BD9BE;
+      --cs-tertiary-container: #00382D;
+    }
+
+    body {
+      background-color: var(--cs-surface);
+      color: var(--cs-on-surface);
+      font-family: "Commissioner", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    [hidden] { display: none !important; }
+
+    .cs-shell {
+      min-height: 100vh;
+      max-width: 1280px;
+      padding: 32px;
+    }
+
+    .cs-border { border-color: var(--cs-outline-variant) !important; }
+    .cs-surface-low { background-color: var(--cs-surface-low); color: var(--cs-on-surface); border: 1px solid var(--cs-outline-variant); border-radius: 4px; }
+    .cs-surface-container { background-color: var(--cs-surface-container); color: var(--cs-on-surface); border: 1px solid var(--cs-outline-variant); border-radius: 4px; }
+    .cs-surface-high { background-color: var(--cs-surface-high); color: var(--cs-on-surface); border: 1px solid var(--cs-outline-variant); border-radius: 4px; }
+
+    .cs-brand-icon {
+      width: 40px;
+      height: 40px;
+      background-color: var(--cs-primary-container);
+      color: var(--cs-on-primary-container);
+      border-radius: 4px;
+    }
+
+    .cs-headline-lg {
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 42px;
+      letter-spacing: -0.5px;
+      color: var(--cs-on-surface);
+    }
+
+    .cs-headline-md {
+      font-family: "Red Hat Display", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 30px;
+      letter-spacing: -0.25px;
+      color: var(--cs-on-surface);
+    }
+
+    .cs-title-lg {
+      font-family: "Commissioner", sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 24px;
+      color: var(--cs-on-surface);
+    }
+
+    .cs-body-md {
+      font-family: "Commissioner", sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20px;
+      color: var(--cs-on-surface-variant);
+    }
+
+    .cs-label-lg {
+      font-family: "Commissioner", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      color: var(--cs-on-surface);
+    }
+
+    .cs-label-sm {
+      font-family: "Commissioner", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 16px;
+      letter-spacing: 0.4px;
+    }
+
+    .cs-mono-md {
+      font-family: "Spline Sans Mono", monospace;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 20px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cs-on-surface);
+    }
+
+    .cs-mono-sm {
+      font-family: "Spline Sans Mono", monospace;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cs-text-primary { color: var(--cs-primary); }
+    .cs-text-secondary { color: var(--cs-secondary); }
+    .cs-text-variant { color: var(--cs-on-surface-variant); }
+    .cs-text-tertiary { color: var(--cs-tertiary); }
+
+    .cs-badge-live {
+      background-color: var(--cs-primary-container);
+      color: var(--cs-on-primary-container);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .cs-badge-paused {
+      background-color: var(--cs-surface-highest);
+      color: var(--cs-on-surface-variant);
+      border: 1px solid var(--cs-outline-variant);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .cs-badge-queue {
+      background-color: var(--cs-secondary-container);
+      color: var(--cs-on-secondary-container);
+      border-radius: 4px;
+      font-family: "Spline Sans Mono", monospace;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .cs-badge-done {
+      background-color: var(--cs-tertiary-container);
+      color: var(--cs-tertiary);
+      border: 1px solid var(--cs-tertiary);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cs-btn-primary {
+      background-color: var(--cs-primary-container);
+      color: var(--cs-on-primary-container);
+      border: 1px solid var(--cs-primary-container);
+      border-radius: 4px;
+      font-family: "Commissioner", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+    }
+
+    .cs-btn-primary:hover {
+      opacity: 0.92;
+      color: var(--cs-on-primary-container);
+    }
+
+    .cs-btn-outline {
+      background-color: var(--cs-surface-high);
+      color: var(--cs-on-surface);
+      border: 1px solid var(--cs-outline-variant);
+      border-radius: 4px;
+      font-family: "Commissioner", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+    }
+
+    .cs-btn-outline:hover {
+      border-color: var(--cs-secondary);
+      color: var(--cs-secondary);
+    }
+
+    .cs-btn-icon {
+      background-color: transparent;
+      color: var(--cs-on-surface-variant);
+      border: 1px solid var(--cs-outline-variant);
+      border-radius: 4px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .cs-btn-icon:hover {
+      border-color: var(--cs-primary);
+      color: var(--cs-primary);
+    }
+
+    .cs-table {
+      --bs-table-bg: transparent;
+      --bs-table-color: var(--cs-on-surface);
+      --bs-table-border-color: var(--cs-outline-variant);
+      margin-bottom: 0;
+    }
+
+    .cs-table thead th {
+      color: var(--cs-on-surface-variant);
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--cs-outline-variant);
+      padding: 12px 16px;
+    }
+
+    .cs-table tbody td {
+      padding: 14px 16px;
+      vertical-align: middle;
+    }
+
+    .cs-cover-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 4px;
+      border: 1px solid var(--cs-outline-variant);
+      object-fit: cover;
+    }
+
+    .cs-cover-player {
+      width: 80px;
+      height: 80px;
+      border-radius: 4px;
+      border: 1px solid var(--cs-outline-variant);
+      object-fit: cover;
+    }
+
+    .cs-progress {
+      height: 8px;
+      background-color: var(--cs-surface-highest);
+      border-radius: 9999px;
+      overflow: hidden;
+    }
+
+    .cs-progress-bar {
+      width: 67%;
+      height: 100%;
+      background-color: var(--cs-primary-container);
+      border-radius: 9999px;
+      transition: width 0.4s linear;
+    }
+
+    .cs-list-dark .list-group-item {
+      background-color: transparent;
+      color: var(--cs-on-surface);
+      border-color: var(--cs-outline-variant);
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid cs-shell mx-auto d-flex flex-column gap-4">
+
+    <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 border-bottom cs-border pb-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="cs-brand-icon d-flex align-items-center justify-content-center">
+          <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+        </div>
+        <div class="d-flex flex-column">
+          <span data-design-text-token="title-lg" class="cs-title-lg">Club Sonora · Panel de Cabina</span>
+          <span data-design-text-token="label-sm" class="cs-label-sm cs-text-variant text-uppercase">Control de pedidos · Sala Principal</span>
+        </div>
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <span id="roomStatusBadge" data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="badge cs-badge-live d-inline-flex align-items-center gap-1 px-2 py-1 text-uppercase">
+          <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">graphic_eq</span>
+          <span id="roomStatusLabel" data-design-text-token="label-sm">EN VIVO</span>
+        </span>
+
+        <button id="toggleOrdersBtn" type="button" class="btn cs-btn-outline d-inline-flex align-items-center gap-2" aria-pressed="true">
+          <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+          <span id="toggleOrdersLabel" data-design-text-token="label-lg">Aceptando pedidos</span>
+        </button>
+
+        <span id="adminClock" data-design-text-token="mono-md" class="cs-mono-md cs-text-variant border-start cs-border ps-3">23:42</span>
+      </div>
+    </header>
+
+    <section aria-label="Resumen de la noche" class="row g-3">
+      <div class="col-12 col-md-4">
+        <div class="card cs-surface-low p-3 h-100 d-flex flex-column justify-content-between gap-2">
+          <span data-design-text-token="label-sm" class="cs-label-sm cs-text-variant text-uppercase">Pedidos hoy</span>
+          <div class="d-flex align-items-baseline justify-content-between">
+            <span id="metricTotal" data-design-text-token="headline-lg" class="cs-headline-lg">42</span>
+            <span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-secondary">+8 última hora</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card cs-surface-low p-3 h-100 d-flex flex-column justify-content-between gap-2">
+          <span data-design-text-token="label-sm" class="cs-label-sm cs-text-variant text-uppercase">En cola ahora</span>
+          <div class="d-flex align-items-baseline justify-content-between">
+            <span id="metricQueue" data-design-text-token="headline-lg" class="cs-headline-lg">3</span>
+            <span id="remainingQueueTime" data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">10:44 min restantes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-md-4">
+        <div class="card cs-surface-low p-3 h-100 d-flex flex-column justify-content-between gap-2">
+          <span data-design-text-token="label-sm" class="cs-label-sm cs-text-variant text-uppercase">Escaneos QR</span>
+          <div class="d-flex align-items-baseline justify-content-between">
+            <span id="metricScans" data-design-text-token="headline-lg" class="cs-headline-lg">68</span>
+            <span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-tertiary">24 mesas activas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="row g-4 align-items-stretch flex-grow-1">
+
+      <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+
+        <section aria-label="Cola de pedidos" class="card cs-surface-container">
+          <div class="card-header bg-transparent border-bottom cs-border px-4 py-3 d-flex align-items-center justify-content-between gap-3">
+            <div class="d-flex flex-column">
+              <h1 data-design-text-token="headline-md" class="cs-headline-md mb-0">Cola de pedidos</h1>
+              <span data-design-text-token="body-md" class="cs-body-md">Orden automático de llegada · Modificable desde cabina</span>
+            </div>
+            <span id="queueBadge" class="badge cs-badge-queue px-2 py-1">3 en espera</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table cs-table align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Canción</th>
+                  <th scope="col">Origen</th>
+                  <th scope="col">Hora</th>
+                  <th scope="col">Duración</th>
+                  <th scope="col" class="text-end">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="adminQueueBody">
+                <tr data-duration="186" data-title="10%" data-artist="KAYTRANADA, Kali Uchis" data-source="Mesa 04" data-cover="https://lh3.googleusercontent.com/aida/ALJJyrCTgwfibkM1ThLo2LrYUlOEDCE6m15Ak53WQ7it4NSxmvgdOfhktaSs6HVP3lMauzUuiZutGe9FR6StoTTa70rZKpAbBR-UYKlId9zm2BcPj_hRUIYdZm_Kb8DT8CZx_0zOFZNX4fhHXue_tik3xXzf470XR7Zf0NOkMlg7Bn56gN8as1nh2XXlOi0SNlAEp4RtUZC_-rMiiMQZKLn28zbBo5cnQ-v-uU40uxMRsm-KYQUtiORg">
+                  <td><span class="cs-mono-md cs-text-secondary row-index">01</span></td>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrCTgwfibkM1ThLo2LrYUlOEDCE6m15Ak53WQ7it4NSxmvgdOfhktaSs6HVP3lMauzUuiZutGe9FR6StoTTa70rZKpAbBR-UYKlId9zm2BcPj_hRUIYdZm_Kb8DT8CZx_0zOFZNX4fhHXue_tik3xXzf470XR7Zf0NOkMlg7Bn56gN8as1nh2XXlOi0SNlAEp4RtUZC_-rMiiMQZKLn28zbBo5cnQ-v-uU40uxMRsm-KYQUtiORg" alt="Portada de 10%" class="cs-cover-thumb flex-shrink-0">
+                      <div class="d-flex flex-column">
+                        <span data-design-text-token="title-lg" class="cs-title-lg">10%</span>
+                        <span data-design-text-token="body-md" class="cs-body-md">KAYTRANADA, Kali Uchis</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span data-design-text-token="body-md" class="cs-body-md">Mesa 04</span></td>
+                  <td><span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">23:38</span></td>
+                  <td><span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">03:06</span></td>
+                  <td class="text-end">
+                    <button type="button" class="btn cs-btn-icon" data-remove aria-label="Quitar 10% de la cola">Quitar</button>
+                  </td>
+                </tr>
+
+                <tr data-duration="209" data-title="Back on 74" data-artist="Jungle" data-source="Barra" data-cover="https://lh3.googleusercontent.com/aida/ALJJyrDh41Ki97EAAVdGWFJ6gLiIMylBlV-3f8FfreTgRUGiXvZo84R9K2VWXOVYHcU0qcU7aVNinze0TS7j_083By0BD8LCZG-hDvwM3ztVjYmrfColLcc8Xk_zDZg_PmYJ8-5_BaFqE9vf_3bF5FrijZGHGc85wAG2734-COAvCzUdHN73OFAGJNkAISjtWmC4ayLNQjHUfVEjBVWthdJ4A2kpMMfrQURRyojYgZmJhY-HQ1MMf6aWtw">
+                  <td><span class="cs-mono-md cs-text-variant row-index">02</span></td>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDh41Ki97EAAVdGWFJ6gLiIMylBlV-3f8FfreTgRUGiXvZo84R9K2VWXOVYHcU0qcU7aVNinze0TS7j_083By0BD8LCZG-hDvwM3ztVjYmrfColLcc8Xk_zDZg_PmYJ8-5_BaFqE9vf_3bF5FrijZGHGc85wAG2734-COAvCzUdHN73OFAGJNkAISjtWmC4ayLNQjHUfVEjBVWthdJ4A2kpMMfrQURRyojYgZmJhY-HQ1MMf6aWtw" alt="Portada de Back on 74" class="cs-cover-thumb flex-shrink-0">
+                      <div class="d-flex flex-column">
+                        <span data-design-text-token="title-lg" class="cs-title-lg">Back on 74</span>
+                        <span data-design-text-token="body-md" class="cs-body-md">Jungle</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span data-design-text-token="body-md" class="cs-body-md">Barra</span></td>
+                  <td><span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">23:40</span></td>
+                  <td><span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">03:29</span></td>
+                  <td class="text-end">
+                    <button type="button" class="btn cs-btn-icon" data-remove aria-label="Quitar Back on 74 de la cola">Quitar</button>
+                  </td>
+                </tr>
+
+                <tr data-duration="249" data-title="Tieduprightnow" data-artist="Parcels" data-source="Mesa 11" data-cover="https://lh3.googleusercontent.com/aida/ALJJyrAaVydbmYfrpNPpRdl-FxLp2tczG0dhc8Tty3IPks6H9mbTDDLmySMnNpgiuhKJgL4FRZ0vh4ZibOYoOGqqzhDwzHPNMDItECSlYrHg1Xgq-RGjvR1uH7ZRyflTvtxBVfTxMFWZWDDfOFFsLyBSsSp95oHRZ8FatAEGV_zOnv2nrt0be_2cJo4yiCl7sMotG7ZJc9fhtclz4g4QIbYsKyDKXruFiHMSuDF3-KTZv23S3KHslNlggQ">
+                  <td><span class="cs-mono-md cs-text-variant row-index">03</span></td>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAaVydbmYfrpNPpRdl-FxLp2tczG0dhc8Tty3IPks6H9mbTDDLmySMnNpgiuhKJgL4FRZ0vh4ZibOYoOGqqzhDwzHPNMDItECSlYrHg1Xgq-RGjvR1uH7ZRyflTvtxBVfTxMFWZWDDfOFFsLyBSsSp95oHRZ8FatAEGV_zOnv2nrt0be_2cJo4yiCl7sMotG7ZJc9fhtclz4g4QIbYsKyDKXruFiHMSuDF3-KTZv23S3KHslNlggQ" alt="Portada de Tieduprightnow" class="cs-cover-thumb flex-shrink-0">
+                      <div class="d-flex flex-column">
+                        <span data-design-text-token="title-lg" class="cs-title-lg">Tieduprightnow</span>
+                        <span data-design-text-token="body-md" class="cs-body-md">Parcels</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span data-design-text-token="body-md" class="cs-body-md">Mesa 11</span></td>
+                  <td><span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">23:41</span></td>
+                  <td><span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">04:09</span></td>
+                  <td class="text-end">
+                    <button type="button" class="btn cs-btn-icon" data-remove aria-label="Quitar Tieduprightnow de la cola">Quitar</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div id="emptyQueueBox" class="p-4 text-center border-top cs-border" hidden>
+            <p class="cs-body-md mb-0">No hay canciones pendientes en la cola ahora mismo.</p>
+          </div>
+        </section>
+
+        <section aria-label="Historial reciente" class="card cs-surface-low">
+          <div class="card-header bg-transparent border-bottom cs-border px-4 py-3 d-flex align-items-center justify-content-between">
+            <h2 data-design-text-token="title-lg" class="cs-title-lg mb-0">Historial reciente</h2>
+            <span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">Últimas reproducidas</span>
+          </div>
+
+          <ul id="historyList" class="list-group list-group-flush cs-list-dark">
+            <li class="list-group-item px-4 py-3 d-flex align-items-center justify-content-between gap-3">
+              <div class="d-flex flex-column">
+                <span data-design-text-token="label-lg" class="cs-label-lg">Get Lucky — Daft Punk</span>
+                <span data-design-text-token="body-md" class="cs-body-md">Pedido desde Mesa 07 · 23:34</span>
+              </div>
+              <span class="badge cs-badge-done px-2 py-1">Reproducida</span>
+            </li>
+            <li class="list-group-item px-4 py-3 d-flex align-items-center justify-content-between gap-3">
+              <div class="d-flex flex-column">
+                <span data-design-text-token="label-lg" class="cs-label-lg">Lightenup — Parcels</span>
+                <span data-design-text-token="body-md" class="cs-body-md">Pedido desde Barra · 23:29</span>
+              </div>
+              <span class="badge cs-badge-done px-2 py-1">Reproducida</span>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+
+      <aside aria-label="Control de reproducción" class="col-12 col-lg-4 d-flex flex-column gap-4">
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="card cs-surface-high p-4 d-flex flex-column gap-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <span data-design-text-token="label-sm" class="cs-label-sm cs-text-primary text-uppercase">Sonando en TV</span>
+            <span id="trackNumberLabel" data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">Pista #14</span>
+          </div>
+
+          <div class="d-flex align-items-center gap-3">
+            <img id="playerCover" src="https://lh3.googleusercontent.com/aida/ALJJyrDPDVfx5Z6d5Ixwu-Q-LKaZvoVlNZGThYT5eV6FLXaODml2wYzmoKX7UCD8yZXiUG5pjkQv5yLWfBgK3U9QJYMce-KJQhNFZKqBhcK5K3mG_ZkxPxrZ8j86qSEYeZan5qN1Dwjm6cgkJKzTK6GSfuDNq0_QQahI5muGEhVDM-w66y4tYSUffzKxyMcyTpXdSGpeFF9XEmVTJu2paoxVC4DtblEE1eChxhFZFXg3Iidqaf0jhIcYot2Hxew" alt="Portada de The Less I Know The Better" class="cs-cover-player flex-shrink-0">
+            <div class="d-flex flex-column min-w-0">
+              <h2 id="playerTitle" data-design-text-token="headline-md" class="cs-headline-md mb-1">The Less I Know The Better</h2>
+              <span id="playerArtist" data-design-text-token="body-md" class="cs-body-md">Tame Impala · Mesa 02</span>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column gap-2 pt-2">
+            <div id="adminProgressWrapper" class="progress cs-progress" role="progressbar" aria-valuenow="67" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de la canción">
+              <div id="adminProgressBar" class="progress-bar cs-progress-bar"></div>
+            </div>
+            <div class="d-flex align-items-center justify-content-between">
+              <span id="adminElapsed" data-design-text-token="mono-sm" class="cs-mono-sm">02:27</span>
+              <span id="adminDuration" data-design-text-token="mono-sm" class="cs-mono-sm cs-text-variant">03:36</span>
+            </div>
+          </div>
+
+          <footer class="pt-3 border-top cs-border d-flex align-items-center gap-2">
+            <button id="playPauseBtn" type="button" class="btn cs-btn-outline flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1" aria-pressed="false">
+              <span class="material-symbols-outlined" aria-hidden="true">pause</span>
+              <span data-design-text-token="label-lg">Pausar</span>
+            </button>
+            <button id="skipBtn" type="button" class="btn cs-btn-primary flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1">
+              <span class="material-symbols-outlined" aria-hidden="true">skip_next</span>
+              <span data-design-text-token="label-lg">Siguiente</span>
+            </button>
+          </footer>
+        </article>
+
+        <section aria-label="Información de sala" class="card cs-surface-container p-4 d-flex flex-column gap-3">
+          <div class="d-flex align-items-center justify-content-between">
+            <h2 data-design-text-token="title-lg" class="cs-title-lg mb-0">Enlace de sala</h2>
+            <span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-secondary">sonora.bar/sala-01</span>
+          </div>
+          <p data-design-text-token="body-md" class="cs-body-md mb-0">
+            Los clientes escanean el QR en la esquina inferior derecha del televisor para sumar temas gratis a esta cola.
+          </p>
+          <div class="d-flex align-items-center justify-content-between pt-2 border-top cs-border">
+            <span data-design-text-token="label-sm" class="cs-label-sm cs-text-variant">Límite por mesa</span>
+            <span data-design-text-token="mono-sm" class="cs-mono-sm">Sin límite</span>
+          </div>
+          <div class="d-flex align-items-center justify-content-between">
+            <span data-design-text-token="label-sm" class="cs-label-sm cs-text-variant">Modo de cola</span>
+            <span data-design-text-token="mono-sm" class="cs-mono-sm cs-text-secondary">Orden de llegada</span>
+          </div>
+        </section>
+
+      </aside>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const queueBody = document.getElementById('adminQueueBody');
+      const emptyQueueBox = document.getElementById('emptyQueueBox');
+      const metricQueue = document.getElementById('metricQueue');
+      const remainingQueueTime = document.getElementById('remainingQueueTime');
+      const queueBadge = document.getElementById('queueBadge');
+      const toggleOrdersBtn = document.getElementById('toggleOrdersBtn');
+      const toggleOrdersLabel = document.getElementById('toggleOrdersLabel');
+      const roomStatusBadge = document.getElementById('roomStatusBadge');
+      const roomStatusLabel = document.getElementById('roomStatusLabel');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const skipBtn = document.getElementById('skipBtn');
+      const historyList = document.getElementById('historyList');
+      const playerTitle = document.getElementById('playerTitle');
+      const playerArtist = document.getElementById('playerArtist');
+      const playerCover = document.getElementById('playerCover');
+      const trackNumberLabel = document.getElementById('trackNumberLabel');
+      const adminElapsed = document.getElementById('adminElapsed');
+      const adminDuration = document.getElementById('adminDuration');
+      const adminProgressBar = document.getElementById('adminProgressBar');
+      const adminProgressWrapper = document.getElementById('adminProgressWrapper');
+      const adminClock = document.getElementById('adminClock');
+
+      let ordersActive = true;
+      let isPlaying = true;
+      let trackNumber = 14;
+      let elapsedSeconds = 147;
+      let totalSeconds = 216;
+      let currentSource = 'Mesa 02';
+
+      function formatTime(sec) {
+        const safeSec = Math.max(0, Number(sec) || 0);
+        const m = String(Math.floor(safeSec / 60)).padStart(2, '0');
+        const s = String(safeSec % 60).padStart(2, '0');
+        return m + ':' + s;
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        adminClock.textContent = hh + ':' + mm;
+      }
+
+      function updateProgressUI() {
+        const pct = totalSeconds > 0 ? Math.min(100, Math.round((elapsedSeconds / totalSeconds) * 100)) : 0;
+        adminProgressBar.style.width = pct + '%';
+        adminProgressWrapper.setAttribute('aria-valuenow', String(pct));
+        adminElapsed.textContent = formatTime(elapsedSeconds);
+        adminDuration.textContent = formatTime(totalSeconds);
+      }
+
+      function renumberAndSyncQueue() {
+        const rows = Array.from(queueBody.querySelectorAll('tr'));
+        let totalQueueSec = 0;
+
+        rows.forEach(function (row, idx) {
+          const indexEl = row.querySelector('.row-index');
+          if (indexEl) {
+            indexEl.textContent = idx < 9 ? '0' + (idx + 1) : String(idx + 1);
+            indexEl.className = idx === 0 ? 'cs-mono-md cs-text-secondary row-index' : 'cs-mono-md cs-text-variant row-index';
+          }
+          totalQueueSec += Number(row.getAttribute('data-duration') || 0);
+        });
+
+        const count = rows.length;
+        metricQueue.textContent = String(count);
+        queueBadge.textContent = count + (count === 1 ? ' en espera' : ' en espera');
+        remainingQueueTime.textContent = formatTime(totalQueueSec) + ' min restantes';
+        emptyQueueBox.hidden = count > 0;
+      }
+
+      function pushToHistory(title, artist, source) {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const li = document.createElement('li');
+        li.className = 'list-group-item px-4 py-3 d-flex align-items-center justify-content-between gap-3';
+        li.innerHTML =
+          '<div class="d-flex flex-column">' +
+            '<span class="cs-label-lg">' + title + ' — ' + artist + '</span>' +
+            '<span class="cs-body-md">Pedido desde ' + source + ' · ' + hh + ':' + mm + '</span>' +
+          '</div>' +
+          '<span class="badge cs-badge-done px-2 py-1">Reproducida</span>';
+        historyList.prepend(li);
+      }
+
+      function playNextInQueue() {
+        const firstRow = queueBody.querySelector('tr');
+        const prevTitle = playerTitle.textContent;
+        const prevArtistText = playerArtist.textContent;
+        const prevArtistOnly = prevArtistText.split(' · ')[0] || prevArtistText;
+
+        pushToHistory(prevTitle, prevArtistOnly, currentSource);
+
+        if (firstRow) {
+          const nextTitle = firstRow.getAttribute('data-title') || 'Sin título';
+          const nextArtist = firstRow.getAttribute('data-artist') || 'Artista';
+          const nextSource = firstRow.getAttribute('data-source') || 'Sala';
+          const nextDuration = Number(firstRow.getAttribute('data-duration') || 180);
+          const nextCover = firstRow.getAttribute('data-cover') || playerCover.src;
+
+          playerTitle.textContent = nextTitle;
+          playerArtist.textContent = nextArtist + ' · ' + nextSource;
+          playerCover.src = nextCover;
+          playerCover.alt = 'Portada de ' + nextTitle;
+          currentSource = nextSource;
+          elapsedSeconds = 0;
+          totalSeconds = nextDuration;
+          trackNumber += 1;
+          trackNumberLabel.textContent = 'Pista #' + trackNumber;
+
+          firstRow.remove();
+          renumberAndSyncQueue();
+          updateProgressUI();
+        } else {
+          elapsedSeconds = totalSeconds;
+          updateProgressUI();
+        }
+      }
+
+      queueBody.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-remove]');
+        if (!btn) return;
+        const row = btn.closest('tr');
+        if (row) {
+          row.remove();
+          renumberAndSyncQueue();
+        }
+      });
+
+      toggleOrdersBtn.addEventListener('click', function () {
+        ordersActive = !ordersActive;
+        toggleOrdersBtn.setAttribute('aria-pressed', String(ordersActive));
+        toggleOrdersLabel.textContent = ordersActive ? 'Aceptando pedidos' : 'Pedidos pausados';
+
+        if (ordersActive) {
+          roomStatusBadge.className = 'badge cs-badge-live d-inline-flex align-items-center gap-1 px-2 py-1 text-uppercase';
+          roomStatusLabel.textContent = 'EN VIVO';
+        } else {
+          roomStatusBadge.className = 'badge cs-badge-paused d-inline-flex align-items-center gap-1 px-2 py-1 text-uppercase';
+          roomStatusLabel.textContent = 'PAUSADA';
+        }
+      });
+
+      playPauseBtn.addEventListener('click', function () {
+        isPlaying = !isPlaying;
+        playPauseBtn.setAttribute('aria-pressed', String(!isPlaying));
+        const icon = playPauseBtn.querySelector('.material-symbols-outlined');
+        const label = playPauseBtn.querySelector('[data-design-text-token="label-lg"]');
+        icon.textContent = isPlaying ? 'pause' : 'play_arrow';
+        label.textContent = isPlaying ? 'Pausar' : 'Reanudar';
+      });
+
+      skipBtn.addEventListener('click', function () {
+        playNextInQueue();
+      });
+
+      setInterval(function () {
+        updateClock();
+        if (isPlaying) {
+          if (elapsedSeconds < totalSeconds) {
+            elapsedSeconds += 1;
+            updateProgressUI();
+          } else if (queueBody.querySelector('tr')) {
+            playNextInQueue();
+          }
+        }
+      }, 1000);
+
+      updateClock();
+      renumberAndSyncQueue();
+      updateProgressUI();
+    })();
+  </script>
+</body>
+</html>
